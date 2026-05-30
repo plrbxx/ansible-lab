@@ -14,6 +14,7 @@ Control node Ansible para automacao futura de FortiGate e MikroTik.
 - PDF do estudo: `docs/ANSIBLE_LAB_MIKROTIK.pdf`
 - Apresentacao HTML: `docs/apresentacao_ansible_mikrotik2.html`
 - Fonte da apresentacao: `docs/APRESENTACAO_ANSIBLE_MIKROTIK2.md`
+- Dashboard Grafana do AD via Zabbix: `docs/grafana_ad_zabbix_dashboard.json`
 
 ## Uso rapido
 
