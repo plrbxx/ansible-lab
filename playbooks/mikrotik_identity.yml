@@ -1,0 +1,18 @@
+---
+- name: Consultar identidade do MikroTik RouterOS
+  hosts: mikrotiks
+  connection: ansible.netcommon.network_cli
+  gather_facts: false
+  vars:
+    ansible_network_os: community.routeros.routeros
+    ansible_network_cli_ssh_type: paramiko
+  tasks:
+    - name: Ler identidade configurada
+      community.routeros.command:
+        commands:
+          - /system identity print
+      register: mikrotik_identity
+
+    - name: Mostrar retorno
+      ansible.builtin.debug:
+        var: mikrotik_identity.stdout_lines

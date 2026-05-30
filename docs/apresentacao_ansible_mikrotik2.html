@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estudos de Ansible no Lab EVE-NG</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172026;
+      --muted: #5c6873;
+      --panel: #ffffff;
+      --line: #d8dee4;
+      --blue: #2458a6;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --red: #b42318;
+      --green: #15803d;
+      --bg: #eef2f5;
+      --code: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    .deck {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 22px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      border-bottom: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      border-radius: 8px;
+      flex: 0 0 auto;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .viewport {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .slide {
+      display: none;
+      width: min(1120px, 100%);
+      min-height: min(690px, calc(100vh - 150px));
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: clamp(28px, 4vw, 56px);
+      box-shadow: 0 18px 50px rgba(23, 32, 38, 0.12);
+    }
+
+    .slide.active {
+      display: grid;
+      align-content: start;
+      gap: 24px;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      letter-spacing: 0;
+      line-height: 1.08;
+    }
+
+    h1 {
+      font-size: clamp(38px, 5vw, 64px);
+      max-width: 920px;
+    }
+
+    h2 {
+      font-size: clamp(30px, 4vw, 48px);
+      max-width: 960px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2vw, 24px);
+      line-height: 1.45;
+      max-width: 920px;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 24px;
+      display: grid;
+      gap: 10px;
+      font-size: clamp(18px, 1.8vw, 23px);
+      line-height: 1.36;
+    }
+
+    li::marker {
+      color: var(--teal);
+    }
+
+    code,
+    pre {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px 18px;
+      color: #e5eef7;
+      background: var(--code);
+      border-radius: 8px;
+      border: 1px solid #273244;
+      overflow: auto;
+      font-size: clamp(13px, 1.35vw, 17px);
+      line-height: 1.45;
+      max-width: 100%;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .box {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 8px;
+      padding: 18px;
+      min-height: 100%;
+      background: #fbfcfd;
+    }
+
+    .box.teal {
+      border-left-color: var(--teal);
+    }
+
+    .box.amber {
+      border-left-color: var(--amber);
+    }
+
+    .box.red {
+      border-left-color: var(--red);
+    }
+
+    .box.green {
+      border-left-color: var(--green);
+    }
+
+    .box strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: clamp(17px, 1.7vw, 22px);
+    }
+
+    .box span {
+      color: var(--muted);
+      font-size: clamp(15px, 1.45vw, 18px);
+      line-height: 1.35;
+    }
+
+    .diagram {
+      display: grid;
+      gap: 10px;
+      max-width: 840px;
+    }
+
+    .node {
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .arrow {
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      background: #fbfcfd;
+    }
+
+    .metric b {
+      display: block;
+      font-size: clamp(26px, 3vw, 40px);
+      color: var(--green);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      min-width: 42px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 14px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      header,
+      footer {
+        padding: 10px 12px;
+      }
+
+      .viewport {
+        padding: 12px;
+      }
+
+      .slide {
+        min-height: calc(100vh - 124px);
+        padding: 24px;
+      }
+
+      .grid,
+      .grid.three,
+      .status {
+        grid-template-columns: 1fr;
+      }
+
+      .hint {
+        display: none;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      header,
+      footer {
+        display: none;
+      }
+
+      .viewport {
+        display: block;
+        padding: 0;
+      }
+
+      .slide,
+      .slide.active {
+        display: block;
+        width: 100%;
+        min-height: auto;
+        page-break-after: always;
+        border: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <header>
+      <div class="brand">
+        <div class="mark">A</div>
+        <div>
+          <strong>Estudos de Ansible</strong>
+          <span>Lab EVE-NG com MikroTik2</span>
+        </div>
+      </div>
+      <div class="hint">Use as setas do teclado para navegar</div>
+    </header>
+
+    <section class="viewport" aria-live="polite">
+      <article class="slide active">
+        <div class="eyebrow">Apresentacao</div>
+        <h1>Estudos de Ansible no Lab EVE-NG</h1>
+        <p>Exemplo pratico usando o MikroTik2 gerenciado por playbooks.</p>
+        <div class="grid three">
+          <div class="box teal"><strong>Control node</strong><span>Ansible em 172.19.0.4</span></div>
+          <div class="box"><strong>Managed node</strong><span>MikroTik2 em 172.19.0.5</span></div>
+          <div class="box amber"><strong>Gateway</strong><span>MikroTik principal em 172.19.0.1</span></div>
+        </div>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Objetivo</div>
+        <h2>Transformar configuracao manual em processo repetivel</h2>
+        <div class="grid">
+          <div class="box teal"><strong>O que estudamos</strong><span>Acesso SSH, inventario, variaveis, playbooks e validacao.</span></div>
+          <div class="box green"><strong>O que praticamos</strong><span>Internet do MikroTik2, DNS, firewall basico e troubleshooting.</span></div>
+        </div>
+        <p>O resultado e uma base versionavel para continuar automatizando o laboratorio.</p>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Conceito</div>
+        <h2>O que e Ansible</h2>
+        <p>Ansible e uma ferramenta de automacao que descreve o estado desejado de servidores, roteadores, firewalls e aplicacoes em arquivos YAML chamados playbooks.</p>
+        <ul>
+          <li>Executa tarefas remotas.</li>
+          <li>Organiza hosts em inventarios.</li>
+          <li>Usa collections para suportar plataformas como RouterOS.</li>
+          <li>Ajuda a repetir configuracoes com menos erro manual.</li>
+        </ul>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Lab</div>
+        <h2>Onde o Ansible entra no ambiente</h2>
+        <div class="diagram">
+          <div class="node">Host 192.168.118.1</div>
+          <div class="arrow">| VMware NAT 192.168.118.2 |</div>
+          <div class="node">EVE-NG</div>
+          <div class="arrow">| Rede do lab 172.19.0.0/27 |</div>
+          <div class="node">Ansible 172.19.0.4  -- SSH 22 --  MikroTik2 172.19.0.5</div>
+        </div>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Projeto</div>
+        <h2>Estrutura usada no repositorio</h2>
+        <pre><code>ansible.cfg
+inventory/hosts.yml
+group_vars/mikrotiks.yml
+playbooks/mikrotik_identity.yml
+playbooks/mikrotik2_internet.yml
+playbooks/mikrotik2_firewall_basic.yml
+docs/</code></pre>
+        <p>O Ansible do lab esta isolado em <code>.venv/</code> e usa collections locais em <code>collections/</code>.</p>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Inventario</div>
+        <h2>Como o MikroTik2 esta cadastrado</h2>
+        <pre><code>mikrotik2:
+  ansible_host: 172.19.0.5
+  ansible_user: ansible</code></pre>
+        <ul>
+          <li><code>mikrotik2</code> e o nome logico no Ansible.</li>
+          <li><code>172.19.0.5</code> e o IP real no lab.</li>
+          <li><code>ansible</code> e o usuario usado no RouterOS.</li>
+        </ul>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Conexao</div>
+        <h2>Como o Ansible fala com RouterOS</h2>
+        <pre><code>ansible_connection: ansible.netcommon.network_cli
+ansible_network_os: community.routeros.routeros
+ansible_network_cli_ssh_type: paramiko</code></pre>
+        <p>A collection <code>community.routeros</code> envia comandos pela sessao SSH e interpreta o equipamento como RouterOS, nao como Linux comum.</p>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Permissoes</div>
+        <h2>Acesso preparado no MikroTik2</h2>
+        <pre><code>/user add name=ansible group=full password="&lt;senha-no-vault&gt;"
+/ip service set ssh disabled=no port=22 address=172.19.0.4/32</code></pre>
+        <div class="grid">
+          <div class="box teal"><strong>Controle</strong><span>Somente o control node 172.19.0.4 acessa SSH.</span></div>
+          <div class="box amber"><strong>Segredo</strong><span>A senha deve ficar no Ansible Vault, nao no repositorio.</span></div>
+        </div>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Teste inicial</div>
+        <h2>Playbook de identidade</h2>
+        <pre><code>.venv/bin/ansible-playbook playbooks/mikrotik_identity.yml --ask-pass</code></pre>
+        <p>Esse playbook executa <code>/system identity print</code> no RouterOS. Se ele responde, o caminho Ansible -> SSH -> MikroTik2 esta funcionando.</p>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Troubleshooting</div>
+        <h2>Problema encontrado: MikroTik2 sem internet</h2>
+        <div class="grid">
+          <div class="box green"><strong>Funcionava</strong><span>Ping para 172.19.0.1.</span></div>
+          <div class="box red"><strong>Falhava</strong><span>Ping para 8.8.8.8 e google.com.</span></div>
+        </div>
+        <ul>
+          <li>IP antigo <code>192.168.118.129/24</code>.</li>
+          <li>Rota default antiga via <code>192.168.118.2</code>.</li>
+          <li>DHCP client interferindo no uplink.</li>
+        </ul>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Correcao</div>
+        <h2>Playbook de internet</h2>
+        <pre><code>.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-pass</code></pre>
+        <ul>
+          <li>Desativa DHCP client no uplink.</li>
+          <li>Garante IP <code>172.19.0.5/27</code>.</li>
+          <li>Garante gateway <code>172.19.0.1</code>.</li>
+          <li>Configura DNS <code>172.19.0.3,8.8.8.8</code>.</li>
+          <li>Valida conectividade.</li>
+        </ul>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Resultado</div>
+        <h2>Internet validada no proprio RouterOS</h2>
+        <div class="status">
+          <div class="metric"><b>3/3</b><span>ping 172.19.0.1</span></div>
+          <div class="metric"><b>3/3</b><span>ping 8.8.8.8</span></div>
+          <div class="metric"><b>3/3</b><span>ping google.com</span></div>
+        </div>
+        <pre><code>ok=9 changed=0 unreachable=0 failed=0</code></pre>
+        <p>A segunda execucao sem mudancas confirma idempotencia.</p>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Firewall</div>
+        <h2>Firewall basico gerenciado por playbook</h2>
+        <ul>
+          <li>Aceita conexoes estabelecidas.</li>
+          <li>Derruba conexoes invalidas.</li>
+          <li>Permite ICMP da rede do lab.</li>
+          <li>Permite SSH apenas de <code>172.19.0.4/32</code>.</li>
+          <li>Derruba o restante do chain <code>input</code>.</li>
+        </ul>
+        <p>As regras usam comentario com prefixo <code>ANSIBLE-MK2</code> para facilitar auditoria e rollback.</p>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Rollback</div>
+        <h2>Como reverter com seguranca</h2>
+        <div class="grid">
+          <div class="box teal"><strong>Antes</strong><span>Snapshot no EVE-NG ou <code>/export file=before-ansible</code>.</span></div>
+          <div class="box amber"><strong>Depois</strong><span>Remover objetos por comentario ou executar playbook de rollback.</span></div>
+        </div>
+        <pre><code>/ip firewall filter remove [find where comment~"^ANSIBLE-MK2"]
+/ip route remove [find where comment="ANSIBLE-MK2 internet default route"]</code></pre>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Operacao</div>
+        <h2>Comandos do dia a dia</h2>
+        <pre><code>cd /home/pablo/ansible-lab
+.venv/bin/ansible --version
+.venv/bin/ansible-inventory --graph
+.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --syntax-check
+.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-pass
+.venv/bin/ansible-playbook playbooks/mikrotik2_firewall_basic.yml --ask-pass</code></pre>
+      </article>
+
+      <article class="slide">
+        <div class="eyebrow">Conclusao</div>
+        <h2>O estudo criou uma base para automacao do lab</h2>
+        <ul>
+          <li>Configuracao como codigo.</li>
+          <li>Procedimentos repetiveis.</li>
+          <li>Validacao automatizada.</li>
+          <li>Menos erro manual.</li>
+          <li>Caminho aberto para FortiGate, servidores Linux e servicos internos.</li>
+        </ul>
+      </article>
+    </section>
+
+    <footer>
+      <div class="controls">
+        <button type="button" id="prev" aria-label="Slide anterior" title="Slide anterior">&larr;</button>
+        <button type="button" id="next" aria-label="Proximo slide" title="Proximo slide">&rarr;</button>
+        <span class="counter" id="counter"></span>
+      </div>
+      <div class="hint">Arquivo: docs/apresentacao_ansible_mikrotik2.html</div>
+    </footer>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("counter");
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    let current = 0;
+
+    function show(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle("active", slideIndex === current);
+      });
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      prev.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+    }
+
+    prev.addEventListener("click", () => show(current - 1));
+    next.addEventListener("click", () => show(current + 1));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
+        event.preventDefault();
+        show(current + 1);
+      }
+      if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        show(current - 1);
+      }
+      if (event.key === "Home") {
+        show(0);
+      }
+      if (event.key === "End") {
+        show(slides.length - 1);
+      }
+    });
+
+    show(0);
+  </script>
+</body>
+</html>

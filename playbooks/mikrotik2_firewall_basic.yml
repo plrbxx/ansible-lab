@@ -1,0 +1,80 @@
+---
+- name: Configurar firewall basico no MikroTik2
+  hosts: mikrotik2
+  connection: ansible.netcommon.network_cli
+  gather_facts: false
+  vars:
+    ansible_network_os: community.routeros.routeros
+    ansible_network_cli_ssh_type: paramiko
+    mikrotik2_firewall_address_lists:
+      - list: ANSIBLE-MGMT
+        address: 172.19.0.4/32
+        comment: ANSIBLE-MK2 control node
+      - list: ANSIBLE-LAB
+        address: 172.19.0.0/27
+        comment: ANSIBLE-MK2 lab subnet
+
+    mikrotik2_firewall_filter_rules:
+      - comment: ANSIBLE-MK2 001 input accept established
+        rule: chain=input action=accept connection-state=established,related,untracked
+      - comment: ANSIBLE-MK2 002 input drop invalid
+        rule: chain=input action=drop connection-state=invalid
+      - comment: ANSIBLE-MK2 003 input accept icmp lab
+        rule: chain=input action=accept protocol=icmp src-address-list=ANSIBLE-LAB
+      - comment: ANSIBLE-MK2 004 input accept ssh ansible
+        rule: chain=input action=accept protocol=tcp dst-port=22 src-address-list=ANSIBLE-MGMT
+      - comment: ANSIBLE-MK2 005 input drop other
+        rule: chain=input action=drop
+      - comment: ANSIBLE-MK2 006 forward accept established
+        rule: chain=forward action=accept connection-state=established,related,untracked
+      - comment: ANSIBLE-MK2 007 forward drop invalid
+        rule: chain=forward action=drop connection-state=invalid
+
+  tasks:
+    - name: Garantir address-lists usadas pelo firewall
+      community.routeros.command:
+        commands:
+          - >-
+            :if ([:len [/ip firewall address-list find where list="{{ item.list }}" and address="{{ item.address }}"]] = 0)
+            do={ /ip firewall address-list add list="{{ item.list }}" address="{{ item.address }}" comment="{{ item.comment }}"; :put "ansible_changed=true" }
+            else={ /ip firewall address-list set [find where list="{{ item.list }}" and address="{{ item.address }}"] comment="{{ item.comment }}"; :put "ansible_changed=false" }
+      loop: "{{ mikrotik2_firewall_address_lists }}"
+      register: mikrotik2_firewall_address_list_result
+      changed_when: >-
+        'ansible_changed=true' in
+        (mikrotik2_firewall_address_list_result.stdout | default([]) | join(' '))
+
+    - name: Garantir regras de firewall gerenciadas
+      community.routeros.command:
+        commands:
+          - >-
+            :if ([:len [/ip firewall filter find where comment="{{ item.comment }}"]] = 0)
+            do={ /ip firewall filter add {{ item.rule }} comment="{{ item.comment }}"; :put "ansible_changed=true" }
+            else={ /ip firewall filter set [find where comment="{{ item.comment }}"] {{ item.rule }}; :put "ansible_changed=false" }
+      loop: "{{ mikrotik2_firewall_filter_rules }}"
+      register: mikrotik2_firewall_filter_result
+      changed_when: >-
+        'ansible_changed=true' in
+        (mikrotik2_firewall_filter_result.stdout | default([]) | join(' '))
+
+    - name: Manter bloco gerenciado no topo da tabela filter
+      community.routeros.command:
+        commands:
+          - >-
+            /ip firewall filter move [find where comment="{{ item.comment }}"] destination={{ rule_index }}
+      loop: "{{ mikrotik2_firewall_filter_rules }}"
+      loop_control:
+        index_var: rule_index
+      changed_when: false
+
+    - name: Mostrar regras gerenciadas aplicadas
+      community.routeros.command:
+        commands:
+          - /ip firewall address-list print terse where comment~"^ANSIBLE-MK2"
+          - /ip firewall filter print terse where comment~"^ANSIBLE-MK2"
+      register: mikrotik2_firewall_show
+      changed_when: false
+
+    - name: Exibir resumo do firewall
+      ansible.builtin.debug:
+        var: mikrotik2_firewall_show.stdout_lines

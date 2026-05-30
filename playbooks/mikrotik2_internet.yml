@@ -1,0 +1,137 @@
+---
+- name: Ajustar acesso a internet do MikroTik2
+  hosts: mikrotik2
+  connection: ansible.netcommon.network_cli
+  gather_facts: false
+  vars:
+    ansible_network_os: community.routeros.routeros
+    ansible_network_cli_ssh_type: paramiko
+    mikrotik2_uplink_interface: "ether1 - UPLINK-MK1"
+    mikrotik2_lab_address: "172.19.0.5/27"
+    mikrotik2_lab_gateway: "172.19.0.1"
+    mikrotik2_dns_servers: "172.19.0.3,8.8.8.8"
+    mikrotik2_stale_gateway: "192.168.118.2"
+    mikrotik2_stale_network: "192.168.118.0/24"
+
+  tasks:
+    - name: Desativar DHCP client no uplink para nao receber rota default errada
+      community.routeros.command:
+        commands:
+          - >-
+            :local changed false;
+            :if ([:len [/ip dhcp-client find where interface="{{ mikrotik2_uplink_interface }}" and disabled=no]] > 0)
+            do={ /ip dhcp-client disable [find where interface="{{ mikrotik2_uplink_interface }}" and disabled=no]; :set changed true };
+            :put ("ansible_changed=".$changed)
+      register: mikrotik2_disable_dhcp
+      changed_when: "'ansible_changed=true' in (mikrotik2_disable_dhcp.stdout | default([]) | join(' '))"
+
+    - name: Remover endereco antigo da rede de gerenciamento EVE no uplink
+      community.routeros.command:
+        commands:
+          - >-
+            :local changed false;
+            :if ([:len [/ip address find where interface="{{ mikrotik2_uplink_interface }}" and network="192.168.118.0"]] > 0)
+            do={ /ip address remove [find where interface="{{ mikrotik2_uplink_interface }}" and network="192.168.118.0"]; :set changed true };
+            :put ("ansible_changed=".$changed)
+      register: mikrotik2_remove_stale_address
+      changed_when: "'ansible_changed=true' in (mikrotik2_remove_stale_address.stdout | default([]) | join(' '))"
+
+    - name: Garantir IP fixo do lab no uplink
+      community.routeros.command:
+        commands:
+          - >-
+            :local changed false;
+            :local addressIds [/ip address find where address="{{ mikrotik2_lab_address }}" and interface="{{ mikrotik2_uplink_interface }}"];
+            :if ([:len $addressIds] = 0) do={
+              /ip address add address="{{ mikrotik2_lab_address }}" interface="{{ mikrotik2_uplink_interface }}" comment="MGMT Ansible";
+              :set changed true;
+            } else={
+              :foreach addressId in=$addressIds do={
+                :if ([/ip address get $addressId comment] != "MGMT Ansible") do={
+                  /ip address set $addressId comment="MGMT Ansible";
+                  :set changed true;
+                }
+              }
+            };
+            :put ("ansible_changed=".$changed)
+      register: mikrotik2_lab_address_result
+      changed_when: "'ansible_changed=true' in (mikrotik2_lab_address_result.stdout | default([]) | join(' '))"
+
+    - name: Remover rotas default antigas pelo gateway 192.168.118.2
+      community.routeros.command:
+        commands:
+          - >-
+            :local changed false;
+            :if ([:len [/ip route find where dst-address="0.0.0.0/0" and gateway="{{ mikrotik2_stale_gateway }}"]] > 0)
+            do={ /ip route remove [find where dst-address="0.0.0.0/0" and gateway="{{ mikrotik2_stale_gateway }}"]; :set changed true };
+            :put ("ansible_changed=".$changed)
+      register: mikrotik2_remove_stale_default
+      changed_when: "'ansible_changed=true' in (mikrotik2_remove_stale_default.stdout | default([]) | join(' '))"
+
+    - name: Garantir rota default pelo MikroTik principal
+      community.routeros.command:
+        commands:
+          - >-
+            :local changed false;
+            :local routeIds [/ip route find where comment="ANSIBLE-MK2 internet default route"];
+            :if ([:len $routeIds] = 0) do={
+              /ip route add dst-address=0.0.0.0/0 gateway="{{ mikrotik2_lab_gateway }}" distance=1 comment="ANSIBLE-MK2 internet default route";
+              :set changed true;
+            } else={
+              :foreach routeId in=$routeIds do={
+                :if (([/ip route get $routeId dst-address] != "0.0.0.0/0") or ([/ip route get $routeId gateway] != "{{ mikrotik2_lab_gateway }}") or ([/ip route get $routeId distance] != 1)) do={
+                  /ip route set $routeId dst-address=0.0.0.0/0 gateway="{{ mikrotik2_lab_gateway }}" distance=1;
+                  :set changed true;
+                }
+              }
+            };
+            :put ("ansible_changed=".$changed)
+      register: mikrotik2_default_route
+      changed_when: "'ansible_changed=true' in (mikrotik2_default_route.stdout | default([]) | join(' '))"
+
+    - name: Remover rotas default duplicadas para o mesmo gateway
+      community.routeros.command:
+        commands:
+          - >-
+            :local changed false;
+            :foreach routeId in=[/ip route find where dst-address="0.0.0.0/0" and gateway="{{ mikrotik2_lab_gateway }}"] do={
+              :if ([/ip route get $routeId comment] != "ANSIBLE-MK2 internet default route") do={
+                /ip route remove $routeId;
+                :set changed true;
+              }
+            };
+            :put ("ansible_changed=".$changed)
+      register: mikrotik2_remove_duplicate_defaults
+      changed_when: "'ansible_changed=true' in (mikrotik2_remove_duplicate_defaults.stdout | default([]) | join(' '))"
+
+    - name: Configurar DNS do MikroTik2
+      community.routeros.command:
+        commands:
+          - >-
+            :local changed false;
+            :if ([/ip dns get servers] != "{{ mikrotik2_dns_servers | replace(',', ';') }}") do={
+              /ip dns set servers="{{ mikrotik2_dns_servers }}";
+              :set changed true;
+            };
+            :if ([/ip dns get allow-remote-requests] != false) do={
+              /ip dns set allow-remote-requests=no;
+              :set changed true;
+            };
+            :put ("ansible_changed=".$changed)
+      register: mikrotik2_dns
+      changed_when: "'ansible_changed=true' in (mikrotik2_dns.stdout | default([]) | join(' '))"
+
+    - name: Validar acesso a internet
+      community.routeros.command:
+        commands:
+          - /ip address print terse
+          - /ip route print detail where dst-address=0.0.0.0/0
+          - /ping 172.19.0.1 count=3
+          - /ping 8.8.8.8 count=3
+          - /ping google.com count=3
+      register: mikrotik2_internet_validation
+      changed_when: false
+
+    - name: Exibir validacao
+      ansible.builtin.debug:
+        var: mikrotik2_internet_validation.stdout_lines

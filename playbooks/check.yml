@@ -1,0 +1,9 @@
+---
+- name: Validar control node Ansible
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Mostrar versao do Ansible
+      ansible.builtin.debug:
+        var: ansible_version.full
+

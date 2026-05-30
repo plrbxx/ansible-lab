@@ -1,0 +1,7 @@
+ansible-core
+jmespath
+netaddr
+requests
+paramiko
+librouteros
+

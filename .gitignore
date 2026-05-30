@@ -1,0 +1,8 @@
+.venv/
+collections/
+.vault-pass
+*.retry
+backups/
+__pycache__/
+*.pyc
+

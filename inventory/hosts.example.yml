@@ -1,0 +1,13 @@
+---
+all:
+  children:
+    fortigates:
+      hosts:
+        fortigate-filial-01:
+          ansible_host: 192.0.2.10
+    mikrotiks:
+      hosts:
+        mikrotik-filial-01:
+          ansible_host: 192.0.2.20
+          ansible_user: admin
+

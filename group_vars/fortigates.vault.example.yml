@@ -1,0 +1,5 @@
+---
+# Crie a versao criptografada com:
+# .venv/bin/ansible-vault create group_vars/fortigates/vault.yml
+fortios_access_token: "cole-o-token-api-do-fortigate-aqui"
+

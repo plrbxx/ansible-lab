@@ -1,0 +1,829 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R] /Count 16 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3532 >>
+stream
+BT /F2 20.00 Tf 48.00 785.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+BT /F1 10.00 Tf 48.00 744.89 Td (Data: 2026-05-30) Tj ET
+BT /F1 10.00 Tf 48.00 724.89 Td (Ambiente documentado:) Tj ET
+BT /F1 10.00 Tf 60.00 704.89 Td (- Maquina host: 192.168.118.1) Tj ET
+BT /F1 10.00 Tf 60.00 691.89 Td (- VMware Workstation Pro com rede NAT) Tj ET
+BT /F1 10.00 Tf 60.00 678.89 Td (- Gateway NAT do VMware: 192.168.118.2) Tj ET
+BT /F1 10.00 Tf 60.00 665.89 Td (- EVE-NG executando o laboratorio de redes) Tj ET
+BT /F1 10.00 Tf 60.00 652.89 Td (- Windows Server com Active Directory) Tj ET
+BT /F1 10.00 Tf 60.00 639.89 Td (- Ubuntu Server com GLPI, Zabbix, Grafana, VS Code Server e Ansible) Tj ET
+BT /F1 10.00 Tf 60.00 626.89 Td (- Control node Ansible no lab: 172.19.0.4/27) Tj ET
+BT /F1 10.00 Tf 60.00 613.89 Td (- MikroTik2 gerenciado por Ansible: 172.19.0.5/27) Tj ET
+BT /F1 10.00 Tf 60.00 600.89 Td (- Gateway do MikroTik2 dentro do lab: 172.19.0.1) Tj ET
+BT /F2 15.00 Tf 48.00 569.89 Td (1. Objetivo Desta Documentacao) Tj ET
+BT /F1 10.00 Tf 48.00 538.89 Td (Esta documentacao explica para que serve o Ansible, como ele e usado no) Tj ET
+BT /F1 10.00 Tf 48.00 525.89 Td (laboratorio e como ele esta acessando e configurando o MikroTik2.) Tj ET
+BT /F1 10.00 Tf 48.00 505.89 Td (O foco e deixar claro:) Tj ET
+BT /F1 10.00 Tf 60.00 485.89 Td (- O que e Ansible.) Tj ET
+BT /F1 10.00 Tf 60.00 472.89 Td (- Por que usar Ansible em redes e servidores.) Tj ET
+BT /F1 10.00 Tf 60.00 459.89 Td (- Como o projeto local esta organizado.) Tj ET
+BT /F1 10.00 Tf 60.00 446.89 Td (- Como o Ansible acessa o MikroTik2 via SSH.) Tj ET
+BT /F1 10.00 Tf 60.00 433.89 Td (- Quais permissoes foram preparadas no RouterOS.) Tj ET
+BT /F1 10.00 Tf 60.00 420.89 Td (- Como os playbooks funcionam.) Tj ET
+BT /F1 10.00 Tf 60.00 407.89 Td (- Como aplicar, validar e repetir uma configuracao.) Tj ET
+BT /F1 10.00 Tf 60.00 394.89 Td (- O que pode ou nao ser revertido automaticamente.) Tj ET
+BT /F1 10.00 Tf 60.00 381.89 Td (- Como fazer rollback seguro no lab.) Tj ET
+BT /F2 15.00 Tf 48.00 350.89 Td (2. O Que E Ansible) Tj ET
+BT /F1 10.00 Tf 48.00 319.89 Td (Ansible e uma ferramenta de automacao. Ela permite descrever o estado desejado) Tj ET
+BT /F1 10.00 Tf 48.00 306.89 Td (de servidores, firewalls, roteadores, switches, aplicacoes e servicos em) Tj ET
+BT /F1 10.00 Tf 48.00 293.89 Td (arquivos de texto, normalmente escritos em YAML.) Tj ET
+BT /F1 10.00 Tf 48.00 273.89 Td (Em vez de entrar manualmente em cada equipamento e digitar comandos, voce cria) Tj ET
+BT /F1 10.00 Tf 48.00 260.89 Td (um playbook e executa esse playbook a partir de um servidor de controle.) Tj ET
+BT /F1 10.00 Tf 48.00 240.89 Td (Exemplos de tarefas que podem ser automatizadas:) Tj ET
+BT /F1 10.00 Tf 60.00 220.89 Td (- Criar usuarios.) Tj ET
+BT /F1 10.00 Tf 60.00 207.89 Td (- Configurar enderecos IP.) Tj ET
+BT /F1 10.00 Tf 60.00 194.89 Td (- Ajustar rotas.) Tj ET
+BT /F1 10.00 Tf 60.00 181.89 Td (- Ativar ou desativar servicos.) Tj ET
+BT /F1 10.00 Tf 60.00 168.89 Td (- Aplicar regras de firewall.) Tj ET
+BT /F1 10.00 Tf 60.00 155.89 Td (- Instalar pacotes.) Tj ET
+BT /F1 10.00 Tf 60.00 142.89 Td (- Reiniciar servicos.) Tj ET
+BT /F1 10.00 Tf 60.00 129.89 Td (- Coletar informacoes de inventario.) Tj ET
+BT /F1 10.00 Tf 60.00 116.89 Td (- Padronizar configuracoes em varios dispositivos.) Tj ET
+BT /F1 10.00 Tf 60.00 103.89 Td (- Validar se um ambiente esta funcionando.) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 3507 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F2 15.00 Tf 48.00 774.89 Td (3. Por Que Usar Ansible No Nosso Lab) Tj ET
+BT /F1 10.00 Tf 48.00 743.89 Td (No laboratorio atual existem varios componentes:) Tj ET
+BT /F1 10.00 Tf 60.00 723.89 Td (- Host fisico ou maquina principal em 192.168.118.1.) Tj ET
+BT /F1 10.00 Tf 60.00 710.89 Td (- VMware Workstation Pro fornecendo NAT via 192.168.118.2.) Tj ET
+BT /F1 10.00 Tf 60.00 697.89 Td (- EVE-NG hospedando a topologia.) Tj ET
+BT /F1 10.00 Tf 60.00 684.89 Td (- Servidores Windows e Linux.) Tj ET
+BT /F1 10.00 Tf 60.00 671.89 Td (- Equipamentos de rede como FortiGate e MikroTik.) Tj ET
+BT /F1 10.00 Tf 60.00 658.89 Td (- Servicos de monitoramento e gestao como Zabbix, Grafana e GLPI.) Tj ET
+BT /F1 10.00 Tf 48.00 638.89 Td (Conforme o laboratorio cresce, configurar tudo manualmente passa a ter riscos:) Tj ET
+BT /F1 10.00 Tf 60.00 618.89 Td (- Esquecer um comando.) Tj ET
+BT /F1 10.00 Tf 60.00 605.89 Td (- Digitar um IP errado.) Tj ET
+BT /F1 10.00 Tf 60.00 592.89 Td (- Nao saber exatamente o que foi alterado.) Tj ET
+BT /F1 10.00 Tf 60.00 579.89 Td (- Dificultar a repeticao do mesmo procedimento em outro equipamento.) Tj ET
+BT /F1 10.00 Tf 60.00 566.89 Td (- Nao ter um historico claro de configuracoes.) Tj ET
+BT /F1 10.00 Tf 60.00 553.89 Td (- Nao saber se uma configuracao foi aplicada com sucesso.) Tj ET
+BT /F1 10.00 Tf 48.00 533.89 Td (Com Ansible, o procedimento fica documentado como codigo. O playbook mostra o) Tj ET
+BT /F1 10.00 Tf 48.00 520.89 Td (que sera feito, em qual host sera aplicado e qual resultado esperamos.) Tj ET
+BT /F2 15.00 Tf 48.00 489.89 Td (4. Conceitos Basicos Do Ansible) Tj ET
+BT /F2 12.00 Tf 48.00 450.89 Td (4.1 Control Node) Tj ET
+BT /F1 10.00 Tf 48.00 425.89 Td (Control node e a maquina onde o Ansible e executado.) Tj ET
+BT /F1 10.00 Tf 48.00 405.89 Td (No nosso caso, o control node esta no Ubuntu Server do laboratorio, onde tambem) Tj ET
+BT /F1 10.00 Tf 48.00 392.89 Td (existem servicos como VS Code Server, Zabbix, Grafana e outros componentes.) Tj ET
+BT /F1 10.00 Tf 48.00 372.89 Td (E a partir desse servidor que executamos comandos como:) Tj ET
+BT /F3 8.20 Tf 62.00 349.89 Td (.venv/bin/ansible --version) Tj ET
+BT /F3 8.20 Tf 62.00 339.69 Td (.venv/bin/ansible-inventory --graph) Tj ET
+BT /F3 8.20 Tf 62.00 329.49 Td (.venv/bin/ansible-playbook playbooks/check.yml) Tj ET
+BT /F2 12.00 Tf 48.00 298.29 Td (4.2 Managed Node) Tj ET
+BT /F1 10.00 Tf 48.00 273.29 Td (Managed node e o equipamento ou servidor gerenciado pelo Ansible.) Tj ET
+BT /F1 10.00 Tf 48.00 253.29 Td (No nosso exemplo, o MikroTik2 e um managed node. Ele nao precisa ter Ansible) Tj ET
+BT /F1 10.00 Tf 48.00 240.29 Td (instalado. O Ansible acessa o RouterOS remotamente via SSH.) Tj ET
+BT /F2 12.00 Tf 48.00 212.29 Td (4.3 Inventory) Tj ET
+BT /F1 10.00 Tf 48.00 187.29 Td (Inventory e o arquivo que lista os hosts gerenciados.) Tj ET
+BT /F1 10.00 Tf 48.00 167.29 Td (No projeto atual, o inventario principal e:) Tj ET
+BT /F3 8.20 Tf 62.00 144.29 Td (inventory/hosts.yml) Tj ET
+BT /F1 10.00 Tf 48.00 121.09 Td (Trecho atual do inventario para o MikroTik2:) Tj ET
+BT /F3 8.20 Tf 62.00 98.09 Td (all:) Tj ET
+BT /F3 8.20 Tf 62.00 87.89 Td (  children:) Tj ET
+BT /F3 8.20 Tf 62.00 77.69 Td (    mikrotiks:) Tj ET
+BT /F3 8.20 Tf 62.00 67.49 Td (      hosts:) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 3234 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F3 8.20 Tf 62.00 785.89 Td (        mikrotik2:) Tj ET
+BT /F3 8.20 Tf 62.00 775.69 Td (          ansible_host: 172.19.0.5) Tj ET
+BT /F3 8.20 Tf 62.00 765.49 Td (          ansible_user: ansible) Tj ET
+BT /F1 10.00 Tf 48.00 742.29 Td (Isso diz ao Ansible:) Tj ET
+BT /F1 10.00 Tf 60.00 722.29 Td (- Existe um host chamado mikrotik2.) Tj ET
+BT /F1 10.00 Tf 60.00 709.29 Td (- O IP real dele e 172.19.0.5.) Tj ET
+BT /F1 10.00 Tf 60.00 696.29 Td (- O usuario usado para login e ansible.) Tj ET
+BT /F2 12.00 Tf 48.00 668.29 Td (4.4 Group Vars) Tj ET
+BT /F1 10.00 Tf 48.00 643.29 Td (Group vars sao variaveis aplicadas a um grupo de hosts.) Tj ET
+BT /F1 10.00 Tf 48.00 623.29 Td (No nosso projeto, as variaveis dos MikroTiks ficam em:) Tj ET
+BT /F3 8.20 Tf 62.00 600.29 Td (group_vars/mikrotiks.yml) Tj ET
+BT /F1 10.00 Tf 48.00 577.09 Td (Conteudo atual:) Tj ET
+BT /F3 8.20 Tf 62.00 554.09 Td (ansible_connection: ansible.netcommon.network_cli) Tj ET
+BT /F3 8.20 Tf 62.00 543.89 Td (ansible_network_os: community.routeros.routeros) Tj ET
+BT /F3 8.20 Tf 62.00 533.69 Td (ansible_network_cli_ssh_type: paramiko) Tj ET
+BT /F3 8.20 Tf 62.00 523.49 Td (ansible_ssh_common_args: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null") Tj ET
+BT /F1 10.00 Tf 48.00 500.29 Td (Significado:) Tj ET
+BT /F1 10.00 Tf 60.00 480.29 Td (- ansible_connection: usa conexao de rede, nao shell Linux comum.) Tj ET
+BT /F1 10.00 Tf 60.00 467.29 Td (- ansible_network_os: informa que o equipamento e RouterOS.) Tj ET
+BT /F1 10.00 Tf 60.00 454.29 Td (- ansible_network_cli_ssh_type: usa Paramiko para SSH com senha.) Tj ET
+BT /F1 10.00 Tf 60.00 441.29 Td (- ansible_ssh_common_args: ignora host key checking no lab.) Tj ET
+BT /F1 10.00 Tf 48.00 421.29 Td (Observacao importante: desativar host key checking facilita testes em lab, mas) Tj ET
+BT /F1 10.00 Tf 48.00 408.29 Td (nao e a melhor pratica para producao.) Tj ET
+BT /F2 12.00 Tf 48.00 380.29 Td (4.5 Collections) Tj ET
+BT /F1 10.00 Tf 48.00 355.29 Td (Collections sao pacotes de modulos Ansible.) Tj ET
+BT /F1 10.00 Tf 48.00 335.29 Td (Neste projeto usamos, entre outras:) Tj ET
+BT /F1 10.00 Tf 60.00 315.29 Td (- ansible.netcommon) Tj ET
+BT /F1 10.00 Tf 60.00 302.29 Td (- community.routeros) Tj ET
+BT /F1 10.00 Tf 60.00 289.29 Td (- fortinet.fortios) Tj ET
+BT /F1 10.00 Tf 60.00 276.29 Td (- community.general) Tj ET
+BT /F1 10.00 Tf 48.00 256.29 Td (Para MikroTik, a principal collection usada e:) Tj ET
+BT /F3 8.20 Tf 62.00 233.29 Td (community.routeros) Tj ET
+BT /F1 10.00 Tf 48.00 210.09 Td (O modulo usado nos playbooks atuais e:) Tj ET
+BT /F3 8.20 Tf 62.00 187.09 Td (community.routeros.command) Tj ET
+BT /F1 10.00 Tf 48.00 163.89 Td (Ele envia comandos RouterOS pela sessao SSH.) Tj ET
+BT /F2 12.00 Tf 48.00 135.89 Td (4.6 Playbook) Tj ET
+BT /F1 10.00 Tf 48.00 110.89 Td (Playbook e um arquivo YAML com uma lista de tarefas.) Tj ET
+BT /F1 10.00 Tf 48.00 90.89 Td (Exemplo:) Tj ET
+BT /F3 8.20 Tf 62.00 67.89 Td (- name: Consultar identidade do MikroTik RouterOS) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 3) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 3292 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F3 8.20 Tf 62.00 785.89 Td (  hosts: mikrotiks) Tj ET
+BT /F3 8.20 Tf 62.00 775.69 Td (  connection: ansible.netcommon.network_cli) Tj ET
+BT /F3 8.20 Tf 62.00 765.49 Td (  gather_facts: false) Tj ET
+BT /F3 8.20 Tf 62.00 755.29 Td (  tasks:) Tj ET
+BT /F3 8.20 Tf 62.00 745.09 Td (    - name: Ler identidade configurada) Tj ET
+BT /F3 8.20 Tf 62.00 734.89 Td (      community.routeros.command:) Tj ET
+BT /F3 8.20 Tf 62.00 724.69 Td (        commands:) Tj ET
+BT /F3 8.20 Tf 62.00 714.49 Td (          - /system identity print) Tj ET
+BT /F1 10.00 Tf 48.00 691.29 Td (Esse playbook acessa os MikroTiks do inventario e executa o comando:) Tj ET
+BT /F3 8.20 Tf 62.00 668.29 Td (/system identity print) Tj ET
+BT /F2 12.00 Tf 48.00 637.09 Td (4.7 Idempotencia) Tj ET
+BT /F1 10.00 Tf 48.00 612.09 Td (Idempotencia significa que voce pode executar o mesmo playbook varias vezes e,) Tj ET
+BT /F1 10.00 Tf 48.00 599.09 Td (se a configuracao ja estiver correta, nada novo sera alterado.) Tj ET
+BT /F1 10.00 Tf 48.00 579.09 Td (Isso e muito importante para automacao.) Tj ET
+BT /F1 10.00 Tf 48.00 559.09 Td (No playbook mikrotik2_internet.yml, por exemplo, as tarefas verificam se algo) Tj ET
+BT /F1 10.00 Tf 48.00 546.09 Td (precisa mudar antes de alterar o RouterOS. A ultima execucao validada terminou) Tj ET
+BT /F1 10.00 Tf 48.00 533.09 Td (com:) Tj ET
+BT /F3 8.20 Tf 62.00 510.09 Td (ok=9 changed=0 unreachable=0 failed=0) Tj ET
+BT /F1 10.00 Tf 48.00 486.89 Td (Isso indica que o playbook foi repetido e nao precisou alterar nada.) Tj ET
+BT /F2 15.00 Tf 48.00 455.89 Td (5. Estrutura Do Projeto Ansible) Tj ET
+BT /F1 10.00 Tf 48.00 424.89 Td (O projeto esta em:) Tj ET
+BT /F3 8.20 Tf 62.00 401.89 Td (/home/pablo/ansible-lab) Tj ET
+BT /F1 10.00 Tf 48.00 378.69 Td (Arquivos e diretorios principais:) Tj ET
+BT /F3 8.20 Tf 62.00 355.69 Td (ansible.cfg) Tj ET
+BT /F3 8.20 Tf 62.00 345.49 Td (inventory/hosts.yml) Tj ET
+BT /F3 8.20 Tf 62.00 335.29 Td (group_vars/mikrotiks.yml) Tj ET
+BT /F3 8.20 Tf 62.00 325.09 Td (group_vars/fortigates.yml) Tj ET
+BT /F3 8.20 Tf 62.00 314.89 Td (playbooks/check.yml) Tj ET
+BT /F3 8.20 Tf 62.00 304.69 Td (playbooks/mikrotik_identity.yml) Tj ET
+BT /F3 8.20 Tf 62.00 294.49 Td (playbooks/mikrotik2_internet.yml) Tj ET
+BT /F3 8.20 Tf 62.00 284.29 Td (playbooks/mikrotik2_firewall_basic.yml) Tj ET
+BT /F3 8.20 Tf 62.00 274.09 Td (requirements.yml) Tj ET
+BT /F3 8.20 Tf 62.00 263.89 Td (collections/) Tj ET
+BT /F3 8.20 Tf 62.00 253.69 Td (.venv/) Tj ET
+BT /F3 8.20 Tf 62.00 243.49 Td (docs/) Tj ET
+BT /F2 12.00 Tf 48.00 212.29 Td (5.1 ansible.cfg) Tj ET
+BT /F1 10.00 Tf 48.00 187.29 Td (Define configuracoes padrao do Ansible:) Tj ET
+BT /F1 10.00 Tf 60.00 167.29 Td (- Inventario padrao.) Tj ET
+BT /F1 10.00 Tf 60.00 154.29 Td (- Caminho das roles.) Tj ET
+BT /F1 10.00 Tf 60.00 141.29 Td (- Caminho das collections.) Tj ET
+BT /F1 10.00 Tf 60.00 128.29 Td (- Desativacao de retry files.) Tj ET
+BT /F1 10.00 Tf 60.00 115.29 Td (- Timeout.) Tj ET
+BT /F1 10.00 Tf 48.00 95.29 Td (Trecho importante:) Tj ET
+BT /F3 8.20 Tf 62.00 72.29 Td ([defaults]) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 4) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 2360 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F3 8.20 Tf 62.00 785.89 Td (inventory = inventory/hosts.yml) Tj ET
+BT /F3 8.20 Tf 62.00 775.69 Td (roles_path = roles) Tj ET
+BT /F3 8.20 Tf 62.00 765.49 Td (collections_path = collections) Tj ET
+BT /F3 8.20 Tf 62.00 755.29 Td (host_key_checking = False) Tj ET
+BT /F2 12.00 Tf 48.00 724.09 Td (5.2 .venv) Tj ET
+BT /F1 10.00 Tf 48.00 699.09 Td (O Ansible foi instalado em um ambiente Python isolado:) Tj ET
+BT /F3 8.20 Tf 62.00 676.09 Td (.venv/) Tj ET
+BT /F1 10.00 Tf 48.00 652.89 Td (Assim nao depende da instalacao global do sistema operacional.) Tj ET
+BT /F2 12.00 Tf 48.00 624.89 Td (5.3 requirements.yml) Tj ET
+BT /F1 10.00 Tf 48.00 599.89 Td (Lista as collections necessarias.) Tj ET
+BT /F1 10.00 Tf 48.00 579.89 Td (Para instalar ou atualizar:) Tj ET
+BT /F3 8.20 Tf 62.00 556.89 Td (.venv/bin/ansible-galaxy collection install -r requirements.yml -p collections) Tj ET
+BT /F2 15.00 Tf 48.00 522.69 Td (6. Como Usar O Ansible No Lab) Tj ET
+BT /F2 12.00 Tf 48.00 483.69 Td (6.1 Entrar No Projeto) Tj ET
+BT /F3 8.20 Tf 62.00 455.69 Td (cd /home/pablo/ansible-lab) Tj ET
+BT /F2 12.00 Tf 48.00 424.49 Td (6.2 Ativar O Ambiente Virtual) Tj ET
+BT /F3 8.20 Tf 62.00 396.49 Td (source .venv/bin/activate) Tj ET
+BT /F1 10.00 Tf 48.00 373.29 Td (Tambem e possivel chamar o Ansible diretamente:) Tj ET
+BT /F3 8.20 Tf 62.00 350.29 Td (.venv/bin/ansible --version) Tj ET
+BT /F2 12.00 Tf 48.00 319.09 Td (6.3 Verificar A Versao) Tj ET
+BT /F3 8.20 Tf 62.00 291.09 Td (.venv/bin/ansible --version) Tj ET
+BT /F1 10.00 Tf 48.00 267.89 Td (No ambiente atual:) Tj ET
+BT /F3 8.20 Tf 62.00 244.89 Td (ansible-core 2.21.0) Tj ET
+BT /F2 12.00 Tf 48.00 213.69 Td (6.4 Ver O Inventario) Tj ET
+BT /F3 8.20 Tf 62.00 185.69 Td (.venv/bin/ansible-inventory --graph) Tj ET
+BT /F1 10.00 Tf 48.00 162.49 Td (Resultado esperado:) Tj ET
+BT /F3 8.20 Tf 62.00 139.49 Td (@all:) Tj ET
+BT /F3 8.20 Tf 62.00 129.29 Td (  |--@ungrouped:) Tj ET
+BT /F3 8.20 Tf 62.00 119.09 Td (  |  |--localhost) Tj ET
+BT /F3 8.20 Tf 62.00 108.89 Td (  |--@fortigates:) Tj ET
+BT /F3 8.20 Tf 62.00 98.69 Td (  |--@mikrotiks:) Tj ET
+BT /F3 8.20 Tf 62.00 88.49 Td (  |  |--mikrotik2) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 5) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 14 0 R >>
+endobj
+16 0 obj
+<< /Length 2823 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F2 12.00 Tf 48.00 777.89 Td (6.5 Validar Sintaxe De Um Playbook) Tj ET
+BT /F1 10.00 Tf 48.00 752.89 Td (Antes de aplicar qualquer configuracao:) Tj ET
+BT /F3 8.20 Tf 62.00 729.89 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --syntax-check) Tj ET
+BT /F1 10.00 Tf 48.00 706.69 Td (Se estiver correto, o Ansible mostra:) Tj ET
+BT /F3 8.20 Tf 62.00 683.69 Td (playbook: playbooks/mikrotik2_internet.yml) Tj ET
+BT /F2 12.00 Tf 48.00 652.49 Td (6.6 Executar Um Playbook Com Senha Via Prompt) Tj ET
+BT /F3 8.20 Tf 62.00 624.49 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-pass) Tj ET
+BT /F1 10.00 Tf 48.00 601.29 Td (O Ansible solicitara a senha do usuario ansible do RouterOS.) Tj ET
+BT /F2 12.00 Tf 48.00 573.29 Td (6.7 Executar Com Ansible Vault) Tj ET
+BT /F1 10.00 Tf 48.00 548.29 Td (O recomendado e guardar a senha no Vault, nao em texto puro.) Tj ET
+BT /F1 10.00 Tf 48.00 528.29 Td (Criar arquivo criptografado:) Tj ET
+BT /F3 8.20 Tf 62.00 505.29 Td (.venv/bin/ansible-vault create group_vars/mikrotiks/vault.yml) Tj ET
+BT /F1 10.00 Tf 48.00 482.09 Td (Conteudo dentro do Vault:) Tj ET
+BT /F3 8.20 Tf 62.00 459.09 Td (ansible_password: "senha-do-routeros") Tj ET
+BT /F1 10.00 Tf 48.00 435.89 Td (Executar com Vault:) Tj ET
+BT /F3 8.20 Tf 62.00 412.89 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-vault-pass) Tj ET
+BT /F2 15.00 Tf 48.00 378.69 Td (7. Como O Ansible Acessa O MikroTik2) Tj ET
+BT /F1 10.00 Tf 48.00 347.69 Td (O MikroTik2 esta no EVE-NG e foi preparado para aceitar SSH a partir do control) Tj ET
+BT /F1 10.00 Tf 48.00 334.69 Td (node Ansible.) Tj ET
+BT /F2 12.00 Tf 48.00 306.69 Td (7.1 Dados De Acesso) Tj ET
+BT /F1 10.00 Tf 48.00 281.69 Td (No inventario:) Tj ET
+BT /F3 8.20 Tf 62.00 258.69 Td (mikrotik2:) Tj ET
+BT /F3 8.20 Tf 62.00 248.49 Td (  ansible_host: 172.19.0.5) Tj ET
+BT /F3 8.20 Tf 62.00 238.29 Td (  ansible_user: ansible) Tj ET
+BT /F1 10.00 Tf 48.00 215.09 Td (Nas variaveis do grupo mikrotiks:) Tj ET
+BT /F3 8.20 Tf 62.00 192.09 Td (ansible_connection: ansible.netcommon.network_cli) Tj ET
+BT /F3 8.20 Tf 62.00 181.89 Td (ansible_network_os: community.routeros.routeros) Tj ET
+BT /F3 8.20 Tf 62.00 171.69 Td (ansible_network_cli_ssh_type: paramiko) Tj ET
+BT /F1 10.00 Tf 48.00 148.49 Td (O fluxo e:) Tj ET
+BT /F3 8.20 Tf 62.00 125.49 Td (Ansible control node 172.19.0.4) Tj ET
+BT /F3 8.20 Tf 62.00 115.29 Td (        |) Tj ET
+BT /F3 8.20 Tf 62.00 105.09 Td (        | SSH porta 22) Tj ET
+BT /F3 8.20 Tf 62.00 94.89 Td (        v) Tj ET
+BT /F3 8.20 Tf 62.00 84.69 Td (MikroTik2 172.19.0.5) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 6) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 16 0 R >>
+endobj
+18 0 obj
+<< /Length 2793 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F2 12.00 Tf 48.00 777.89 Td (7.2 Por Que SSH) Tj ET
+BT /F1 10.00 Tf 48.00 752.89 Td (Neste lab usamos SSH porque:) Tj ET
+BT /F1 10.00 Tf 60.00 732.89 Td (- O RouterOS aceita comandos CLI via SSH.) Tj ET
+BT /F1 10.00 Tf 60.00 719.89 Td (- Nao precisa habilitar API do MikroTik.) Tj ET
+BT /F1 10.00 Tf 60.00 706.89 Td (- E simples para comecar.) Tj ET
+BT /F1 10.00 Tf 60.00 693.89 Td (- Funciona bem com community.routeros.command.) Tj ET
+BT /F2 12.00 Tf 48.00 665.89 Td (7.3 Paramiko) Tj ET
+BT /F1 10.00 Tf 48.00 640.89 Td (O ambiente usa:) Tj ET
+BT /F3 8.20 Tf 62.00 617.89 Td (ansible_network_cli_ssh_type: paramiko) Tj ET
+BT /F1 10.00 Tf 48.00 594.69 Td (Motivo: o pacote sshpass nao esta instalado no servidor, mas o Python tem) Tj ET
+BT /F1 10.00 Tf 48.00 581.69 Td (Paramiko disponivel dentro do ambiente virtual. Assim o Ansible consegue fazer) Tj ET
+BT /F1 10.00 Tf 48.00 568.69 Td (login com senha.) Tj ET
+BT /F2 15.00 Tf 48.00 537.69 Td (8. Configuracao Basica Feita No MikroTik2) Tj ET
+BT /F1 10.00 Tf 48.00 506.69 Td (O MikroTik2 recebeu uma configuracao inicial para permitir gerenciamento por) Tj ET
+BT /F1 10.00 Tf 48.00 493.69 Td (Ansible.) Tj ET
+BT /F2 12.00 Tf 48.00 465.69 Td (8.1 Identidade) Tj ET
+BT /F3 8.20 Tf 62.00 437.69 Td (/system identity set name=MK2-ANSIBLE) Tj ET
+BT /F1 10.00 Tf 48.00 414.49 Td (Isso facilita identificar o equipamento.) Tj ET
+BT /F2 12.00 Tf 48.00 386.49 Td (8.2 Interface) Tj ET
+BT /F1 10.00 Tf 48.00 361.49 Td (A interface de uplink foi renomeada para indicar conexao com o MikroTik) Tj ET
+BT /F1 10.00 Tf 48.00 348.49 Td (principal:) Tj ET
+BT /F3 8.20 Tf 62.00 325.49 Td (/interface ethernet set [find default-name=ether1] name="ether1 - UPLINK-MK1") Tj ET
+BT /F2 12.00 Tf 48.00 294.29 Td (8.3 IP De Gerenciamento) Tj ET
+BT /F3 8.20 Tf 62.00 266.29 Td (/ip address add address=172.19.0.5/27 interface="ether1 - UPLINK-MK1" comment="MGMT Ansible") Tj ET
+BT /F1 10.00 Tf 48.00 243.09 Td (Esse e o IP usado pelo Ansible.) Tj ET
+BT /F2 12.00 Tf 48.00 215.09 Td (8.4 Rota Default) Tj ET
+BT /F3 8.20 Tf 62.00 187.09 Td (/ip route add dst-address=0.0.0.0/0 gateway=172.19.0.1) Tj ET
+BT /F1 10.00 Tf 48.00 163.89 Td (O gateway 172.19.0.1 e o caminho do MikroTik2 para sair pela rede do lab.) Tj ET
+BT /F2 12.00 Tf 48.00 135.89 Td (8.5 DNS) Tj ET
+BT /F3 8.20 Tf 62.00 107.89 Td (/ip dns set servers=172.19.0.3,8.8.8.8 allow-remote-requests=no) Tj ET
+BT /F1 10.00 Tf 48.00 84.69 Td (O DNS 172.19.0.3 pode ser o DNS interno do laboratorio. O 8.8.8.8 fica como) Tj ET
+BT /F1 10.00 Tf 48.00 71.69 Td (resolucao publica.) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 7) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 18 0 R >>
+endobj
+20 0 obj
+<< /Length 2994 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F2 15.00 Tf 48.00 767.89 Td (9. Permissoes E Seguranca Do Acesso Ansible) Tj ET
+BT /F2 12.00 Tf 48.00 728.89 Td (9.1 Usuario Ansible) Tj ET
+BT /F1 10.00 Tf 48.00 703.89 Td (Foi criado um usuario especifico:) Tj ET
+BT /F3 8.20 Tf 62.00 680.89 Td (/user add name=ansible group=full password="<senha-no-vault>") Tj ET
+BT /F1 10.00 Tf 48.00 657.69 Td (Nao e recomendado documentar senha real em texto puro.) Tj ET
+BT /F1 10.00 Tf 48.00 637.69 Td (No lab o usuario esta no grupo full porque os playbooks fazem alteracoes de:) Tj ET
+BT /F1 10.00 Tf 60.00 617.69 Td (- IP.) Tj ET
+BT /F1 10.00 Tf 60.00 604.69 Td (- Rotas.) Tj ET
+BT /F1 10.00 Tf 60.00 591.69 Td (- DNS.) Tj ET
+BT /F1 10.00 Tf 60.00 578.69 Td (- Firewall.) Tj ET
+BT /F1 10.00 Tf 60.00 565.69 Td (- Servicos.) Tj ET
+BT /F1 10.00 Tf 48.00 545.69 Td (Em ambiente de producao, o ideal e estudar um grupo com permissoes minimas) Tj ET
+BT /F1 10.00 Tf 48.00 532.69 Td (necessarias.) Tj ET
+BT /F2 12.00 Tf 48.00 504.69 Td (9.2 SSH Restrito Ao Control Node) Tj ET
+BT /F1 10.00 Tf 48.00 479.69 Td (O SSH do MikroTik2 foi liberado na porta 22 apenas para o IP do control node:) Tj ET
+BT /F3 8.20 Tf 62.00 456.69 Td (/ip service set ssh disabled=no port=22 address=172.19.0.4/32) Tj ET
+BT /F1 10.00 Tf 48.00 433.49 Td (Isso significa:) Tj ET
+BT /F1 10.00 Tf 60.00 413.49 Td (- O Ansible em 172.19.0.4 pode acessar.) Tj ET
+BT /F1 10.00 Tf 60.00 400.49 Td (- Outro host da rede nao deve conseguir abrir SSH no MikroTik2.) Tj ET
+BT /F1 10.00 Tf 48.00 380.49 Td (Se o control node mudar de IP, esta regra precisa ser atualizada.) Tj ET
+BT /F2 12.00 Tf 48.00 352.49 Td (9.3 Servicos Desativados) Tj ET
+BT /F1 10.00 Tf 48.00 327.49 Td (Servicos inseguros ou desnecessarios foram desativados:) Tj ET
+BT /F3 8.20 Tf 62.00 304.49 Td (/ip service set telnet disabled=yes) Tj ET
+BT /F3 8.20 Tf 62.00 294.29 Td (/ip service set ftp disabled=yes) Tj ET
+BT /F3 8.20 Tf 62.00 284.09 Td (/ip service set www disabled=yes) Tj ET
+BT /F3 8.20 Tf 62.00 273.89 Td (/ip service set www-ssl disabled=yes) Tj ET
+BT /F3 8.20 Tf 62.00 263.69 Td (/ip service set api disabled=yes) Tj ET
+BT /F3 8.20 Tf 62.00 253.49 Td (/ip service set api-ssl disabled=yes) Tj ET
+BT /F1 10.00 Tf 48.00 230.29 Td (Motivo:) Tj ET
+BT /F1 10.00 Tf 60.00 210.29 Td (- Reduzir superficie de ataque.) Tj ET
+BT /F1 10.00 Tf 60.00 197.29 Td (- Evitar protocolos sem uso no lab.) Tj ET
+BT /F1 10.00 Tf 60.00 184.29 Td (- Forcar o gerenciamento via SSH controlado.) Tj ET
+BT /F2 15.00 Tf 48.00 153.29 Td (10. Playbook De Identidade) Tj ET
+BT /F1 10.00 Tf 48.00 122.29 Td (Arquivo:) Tj ET
+BT /F3 8.20 Tf 62.00 99.29 Td (playbooks/mikrotik_identity.yml) Tj ET
+BT /F1 10.00 Tf 48.00 76.09 Td (Objetivo: testar se o Ansible consegue acessar o MikroTik e executar comando.) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 8) Tj ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 20 0 R >>
+endobj
+22 0 obj
+<< /Length 3289 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F1 10.00 Tf 48.00 785.89 Td (Execucao:) Tj ET
+BT /F3 8.20 Tf 62.00 762.89 Td (.venv/bin/ansible-playbook playbooks/mikrotik_identity.yml --ask-pass) Tj ET
+BT /F1 10.00 Tf 48.00 739.69 Td (Esse playbook executa:) Tj ET
+BT /F3 8.20 Tf 62.00 716.69 Td (/system identity print) Tj ET
+BT /F1 10.00 Tf 48.00 693.49 Td (Se funcionar, significa que:) Tj ET
+BT /F1 10.00 Tf 60.00 673.49 Td (- Inventario esta correto.) Tj ET
+BT /F1 10.00 Tf 60.00 660.49 Td (- SSH esta acessivel.) Tj ET
+BT /F1 10.00 Tf 60.00 647.49 Td (- Usuario e senha funcionam.) Tj ET
+BT /F1 10.00 Tf 60.00 634.49 Td (- Collection RouterOS esta funcionando.) Tj ET
+BT /F1 10.00 Tf 60.00 621.49 Td (- O Ansible esta usando network_cli corretamente.) Tj ET
+BT /F2 15.00 Tf 48.00 590.49 Td (11. Playbook De Internet Do MikroTik2) Tj ET
+BT /F1 10.00 Tf 48.00 559.49 Td (Arquivo:) Tj ET
+BT /F3 8.20 Tf 62.00 536.49 Td (playbooks/mikrotik2_internet.yml) Tj ET
+BT /F1 10.00 Tf 48.00 513.29 Td (Objetivo: corrigir e validar a saida de internet do MikroTik2.) Tj ET
+BT /F2 12.00 Tf 48.00 485.29 Td (11.1 Problema Encontrado) Tj ET
+BT /F1 10.00 Tf 48.00 460.29 Td (Antes da correcao, o MikroTik2 tinha configuracoes antigas:) Tj ET
+BT /F1 10.00 Tf 60.00 440.29 Td (- IP 192.168.118.129/24 na interface de uplink.) Tj ET
+BT /F1 10.00 Tf 60.00 427.29 Td (- Rota default ativa via 192.168.118.2.) Tj ET
+BT /F1 10.00 Tf 60.00 414.29 Td (- DHCP client recebendo informacoes da rede NAT do VMware.) Tj ET
+BT /F1 10.00 Tf 48.00 394.29 Td (Isso fazia o MikroTik2 alcancar 172.19.0.1, mas nao sair para a internet.) Tj ET
+BT /F1 10.00 Tf 48.00 374.29 Td (Teste antes da correcao:) Tj ET
+BT /F3 8.20 Tf 62.00 351.29 Td (ping 172.19.0.1 -> OK) Tj ET
+BT /F3 8.20 Tf 62.00 341.09 Td (ping 8.8.8.8    -> timeout) Tj ET
+BT /F3 8.20 Tf 62.00 330.89 Td (ping google.com -> timeout) Tj ET
+BT /F2 12.00 Tf 48.00 299.69 Td (11.2 O Que O Playbook Faz) Tj ET
+BT /F1 10.00 Tf 48.00 274.69 Td (O playbook:) Tj ET
+BT /F1 10.00 Tf 60.00 254.69 Td (- Desativa DHCP client no uplink para evitar rota default errada.) Tj ET
+BT /F1 10.00 Tf 60.00 241.69 Td (- Remove endereco antigo da rede 192.168.118.0/24.) Tj ET
+BT /F1 10.00 Tf 60.00 228.69 Td (- Garante IP fixo 172.19.0.5/27.) Tj ET
+BT /F1 10.00 Tf 60.00 215.69 Td (- Remove rota default antiga via 192.168.118.2.) Tj ET
+BT /F1 10.00 Tf 60.00 202.69 Td (- Garante rota default via 172.19.0.1.) Tj ET
+BT /F1 10.00 Tf 60.00 189.69 Td (- Remove rotas default duplicadas para o mesmo gateway.) Tj ET
+BT /F1 10.00 Tf 60.00 176.69 Td (- Configura DNS.) Tj ET
+BT /F1 10.00 Tf 60.00 163.69 Td (- Valida conectividade.) Tj ET
+BT /F2 12.00 Tf 48.00 135.69 Td (11.3 Variaveis Principais) Tj ET
+BT /F3 8.20 Tf 62.00 107.69 Td (mikrotik2_uplink_interface: "ether1 - UPLINK-MK1") Tj ET
+BT /F3 8.20 Tf 62.00 97.49 Td (mikrotik2_lab_address: "172.19.0.5/27") Tj ET
+BT /F3 8.20 Tf 62.00 87.29 Td (mikrotik2_lab_gateway: "172.19.0.1") Tj ET
+BT /F3 8.20 Tf 62.00 77.09 Td (mikrotik2_dns_servers: "172.19.0.3,8.8.8.8") Tj ET
+BT /F3 8.20 Tf 62.00 66.89 Td (mikrotik2_stale_gateway: "192.168.118.2") Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 9) Tj ET
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 22 0 R >>
+endobj
+24 0 obj
+<< /Length 2790 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F2 12.00 Tf 48.00 764.89 Td (11.4 Como Executar) Tj ET
+BT /F1 10.00 Tf 48.00 739.89 Td (Com senha no prompt:) Tj ET
+BT /F3 8.20 Tf 62.00 716.89 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-pass) Tj ET
+BT /F1 10.00 Tf 48.00 693.69 Td (Com Vault:) Tj ET
+BT /F3 8.20 Tf 62.00 670.69 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-vault-pass) Tj ET
+BT /F2 12.00 Tf 48.00 639.49 Td (11.5 Resultado Validado) Tj ET
+BT /F1 10.00 Tf 48.00 614.49 Td (Depois da aplicacao, o MikroTik2 ficou com:) Tj ET
+BT /F3 8.20 Tf 62.00 591.49 Td (IP: 172.19.0.5/27) Tj ET
+BT /F3 8.20 Tf 62.00 581.29 Td (Gateway: 172.19.0.1) Tj ET
+BT /F3 8.20 Tf 62.00 571.09 Td (DNS: 172.19.0.3,8.8.8.8) Tj ET
+BT /F1 10.00 Tf 48.00 547.89 Td (Validacao feita no proprio RouterOS:) Tj ET
+BT /F3 8.20 Tf 62.00 524.89 Td (ping 172.19.0.1   -> 3/3 OK) Tj ET
+BT /F3 8.20 Tf 62.00 514.69 Td (ping 8.8.8.8      -> 3/3 OK) Tj ET
+BT /F3 8.20 Tf 62.00 504.49 Td (ping google.com   -> 3/3 OK) Tj ET
+BT /F1 10.00 Tf 48.00 481.29 Td (A ultima execucao terminou com:) Tj ET
+BT /F3 8.20 Tf 62.00 458.29 Td (ok=9 changed=0 unreachable=0 failed=0) Tj ET
+BT /F1 10.00 Tf 48.00 435.09 Td (Isso mostra que o estado atual ja esta correto.) Tj ET
+BT /F2 15.00 Tf 48.00 404.09 Td (12. Playbook De Firewall Basico) Tj ET
+BT /F1 10.00 Tf 48.00 373.09 Td (Arquivo:) Tj ET
+BT /F3 8.20 Tf 62.00 350.09 Td (playbooks/mikrotik2_firewall_basic.yml) Tj ET
+BT /F1 10.00 Tf 48.00 326.89 Td (Objetivo: aplicar um firewall basico de teste no MikroTik2.) Tj ET
+BT /F2 12.00 Tf 48.00 298.89 Td (12.1 Address Lists Criadas) Tj ET
+BT /F3 8.20 Tf 62.00 270.89 Td (ANSIBLE-MGMT -> 172.19.0.4/32) Tj ET
+BT /F3 8.20 Tf 62.00 260.69 Td (ANSIBLE-LAB  -> 172.19.0.0/27) Tj ET
+BT /F1 10.00 Tf 48.00 237.49 Td (ANSIBLE-MGMT representa o control node Ansible.) Tj ET
+BT /F1 10.00 Tf 48.00 217.49 Td (ANSIBLE-LAB representa a rede do laboratorio.) Tj ET
+BT /F2 12.00 Tf 48.00 189.49 Td (12.2 Regras Input) Tj ET
+BT /F1 10.00 Tf 48.00 164.49 Td (O chain input protege o trafego destinado ao proprio MikroTik.) Tj ET
+BT /F1 10.00 Tf 48.00 144.49 Td (Regras planejadas:) Tj ET
+BT /F1 10.00 Tf 60.00 124.49 Td (- Aceitar conexoes established, related e untracked.) Tj ET
+BT /F1 10.00 Tf 60.00 111.49 Td (- Derrubar conexoes invalid.) Tj ET
+BT /F1 10.00 Tf 60.00 98.49 Td (- Permitir ICMP da rede do lab.) Tj ET
+BT /F1 10.00 Tf 60.00 85.49 Td (- Permitir SSH na porta 22 apenas a partir do control node.) Tj ET
+BT /F1 10.00 Tf 60.00 72.49 Td (- Derrubar o restante do trafego para o proprio MikroTik.) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 10) Tj ET
+endstream
+endobj
+25 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 24 0 R >>
+endobj
+26 0 obj
+<< /Length 2758 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F2 12.00 Tf 48.00 770.89 Td (12.3 Regras Forward) Tj ET
+BT /F1 10.00 Tf 48.00 745.89 Td (O chain forward trata trafego que atravessa o roteador.) Tj ET
+BT /F1 10.00 Tf 48.00 725.89 Td (O playbook faz apenas higiene basica:) Tj ET
+BT /F1 10.00 Tf 60.00 705.89 Td (- Aceita conexoes established, related e untracked.) Tj ET
+BT /F1 10.00 Tf 60.00 692.89 Td (- Derruba conexoes invalid.) Tj ET
+BT /F1 10.00 Tf 48.00 672.89 Td (Ele nao aplica drop final em forward, para nao quebrar o laboratorio durante) Tj ET
+BT /F1 10.00 Tf 48.00 659.89 Td (os testes.) Tj ET
+BT /F2 12.00 Tf 48.00 631.89 Td (12.4 Como Executar) Tj ET
+BT /F3 8.20 Tf 62.00 603.89 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_firewall_basic.yml --ask-pass) Tj ET
+BT /F1 10.00 Tf 48.00 580.69 Td (Ou com Vault:) Tj ET
+BT /F3 8.20 Tf 62.00 557.69 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_firewall_basic.yml --ask-vault-pass) Tj ET
+BT /F2 12.00 Tf 48.00 526.49 Td (12.5 Como As Regras Sao Identificadas) Tj ET
+BT /F1 10.00 Tf 48.00 501.49 Td (As regras gerenciadas possuem comentario com prefixo:) Tj ET
+BT /F3 8.20 Tf 62.00 478.49 Td (ANSIBLE-MK2) Tj ET
+BT /F1 10.00 Tf 48.00 455.29 Td (Isso facilita localizar, revisar e remover apenas o que foi criado pelo Ansible.) Tj ET
+BT /F2 15.00 Tf 48.00 424.29 Td (13. Como Validar O MikroTik2) Tj ET
+BT /F2 12.00 Tf 48.00 385.29 Td (13.1 Validar Pelo Ansible) Tj ET
+BT /F3 8.20 Tf 62.00 357.29 Td (.venv/bin/ansible-playbook playbooks/mikrotik_identity.yml --ask-pass) Tj ET
+BT /F2 12.00 Tf 48.00 326.09 Td (13.2 Validar Internet) Tj ET
+BT /F3 8.20 Tf 62.00 298.09 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-pass) Tj ET
+BT /F1 10.00 Tf 48.00 274.89 Td (No fim, o playbook mostra:) Tj ET
+BT /F1 10.00 Tf 60.00 254.89 Td (- Endereco IP.) Tj ET
+BT /F1 10.00 Tf 60.00 241.89 Td (- Rota default.) Tj ET
+BT /F1 10.00 Tf 60.00 228.89 Td (- Ping para 172.19.0.1.) Tj ET
+BT /F1 10.00 Tf 60.00 215.89 Td (- Ping para 8.8.8.8.) Tj ET
+BT /F1 10.00 Tf 60.00 202.89 Td (- Ping para google.com.) Tj ET
+BT /F2 12.00 Tf 48.00 174.89 Td (13.3 Validar Manualmente No RouterOS) Tj ET
+BT /F1 10.00 Tf 48.00 149.89 Td (No terminal do MikroTik2:) Tj ET
+BT /F3 8.20 Tf 62.00 126.89 Td (/ip address print) Tj ET
+BT /F3 8.20 Tf 62.00 116.69 Td (/ip route print) Tj ET
+BT /F3 8.20 Tf 62.00 106.49 Td (/ip dns print) Tj ET
+BT /F3 8.20 Tf 62.00 96.29 Td (/ping 172.19.0.1 count=3) Tj ET
+BT /F3 8.20 Tf 62.00 86.09 Td (/ping 8.8.8.8 count=3) Tj ET
+BT /F3 8.20 Tf 62.00 75.89 Td (/ping google.com count=3) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 11) Tj ET
+endstream
+endobj
+27 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 26 0 R >>
+endobj
+28 0 obj
+<< /Length 3046 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F2 15.00 Tf 48.00 767.89 Td (14. Podemos Reverter As Configuracoes?) Tj ET
+BT /F1 10.00 Tf 48.00 736.89 Td (Resposta curta: sim, mas o Ansible nao cria rollback automatico sozinho.) Tj ET
+BT /F1 10.00 Tf 48.00 716.89 Td (O Ansible aplica o estado desejado. Para reverter, precisamos de uma destas) Tj ET
+BT /F1 10.00 Tf 48.00 703.89 Td (opcoes:) Tj ET
+BT /F1 10.00 Tf 60.00 683.89 Td (- Snapshot do EVE-NG ou da VM.) Tj ET
+BT /F1 10.00 Tf 60.00 670.89 Td (- Backup/export do RouterOS antes da alteracao.) Tj ET
+BT /F1 10.00 Tf 60.00 657.89 Td (- Playbook de rollback.) Tj ET
+BT /F1 10.00 Tf 60.00 644.89 Td (- Comandos manuais de reversao.) Tj ET
+BT /F2 12.00 Tf 48.00 616.89 Td (14.1 O Que E Facil Reverter) Tj ET
+BT /F1 10.00 Tf 48.00 591.89 Td (Configuracoes criadas com comentario padronizado sao faceis de remover.) Tj ET
+BT /F1 10.00 Tf 48.00 571.89 Td (Exemplo:) Tj ET
+BT /F3 8.20 Tf 62.00 548.89 Td (/ip route remove [find where comment="ANSIBLE-MK2 internet default route"]) Tj ET
+BT /F1 10.00 Tf 48.00 525.69 Td (Regras de firewall gerenciadas:) Tj ET
+BT /F3 8.20 Tf 62.00 502.69 Td (/ip firewall filter remove [find where comment~"^ANSIBLE-MK2"]) Tj ET
+BT /F3 8.20 Tf 62.00 492.49 Td (/ip firewall address-list remove [find where comment~"^ANSIBLE-MK2"]) Tj ET
+BT /F2 12.00 Tf 48.00 461.29 Td (14.2 O Que Exige Cuidado) Tj ET
+BT /F1 10.00 Tf 48.00 436.29 Td (Algumas tarefas removeram configuracoes antigas:) Tj ET
+BT /F1 10.00 Tf 60.00 416.29 Td (- IP 192.168.118.129/24.) Tj ET
+BT /F1 10.00 Tf 60.00 403.29 Td (- Rota default via 192.168.118.2.) Tj ET
+BT /F1 10.00 Tf 60.00 390.29 Td (- DHCP client ativo no uplink.) Tj ET
+BT /F1 10.00 Tf 48.00 370.29 Td (Essas configuracoes podem ser recriadas, mas o Ansible nao "lembra" delas) Tj ET
+BT /F1 10.00 Tf 48.00 357.29 Td (automaticamente se nao houver backup.) Tj ET
+BT /F1 10.00 Tf 48.00 337.29 Td (Por isso, antes de mudancas maiores, faca backup.) Tj ET
+BT /F2 12.00 Tf 48.00 309.29 Td (14.3 Backup Recomendado Antes De Playbooks) Tj ET
+BT /F1 10.00 Tf 48.00 284.29 Td (No RouterOS:) Tj ET
+BT /F3 8.20 Tf 62.00 261.29 Td (/export file=before-ansible) Tj ET
+BT /F1 10.00 Tf 48.00 238.09 Td (Ou exportar em texto:) Tj ET
+BT /F3 8.20 Tf 62.00 215.09 Td (/export terse) Tj ET
+BT /F1 10.00 Tf 48.00 191.89 Td (Via Ansible:) Tj ET
+BT /F3 8.20 Tf 62.00 168.89 Td (.venv/bin/ansible mikrotik2 \\) Tj ET
+BT /F3 8.20 Tf 62.00 158.69 Td (  -m community.routeros.command \\) Tj ET
+BT /F3 8.20 Tf 62.00 148.49 Td (  -a '{"commands":["/export terse"]}' \\) Tj ET
+BT /F3 8.20 Tf 62.00 138.29 Td (  --ask-pass) Tj ET
+BT /F2 12.00 Tf 48.00 107.09 Td (14.4 Rollback Manual Da Saida De Internet) Tj ET
+BT /F1 10.00 Tf 48.00 82.09 Td (Se for necessario voltar para a configuracao antiga, os comandos seriam parecidos) Tj ET
+BT /F1 10.00 Tf 48.00 69.09 Td (com estes:) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 12) Tj ET
+endstream
+endobj
+29 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 28 0 R >>
+endobj
+30 0 obj
+<< /Length 2971 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F3 8.20 Tf 62.00 775.89 Td (/ip route remove [find where comment="ANSIBLE-MK2 internet default route"]) Tj ET
+BT /F3 8.20 Tf 62.00 765.69 Td (/ip address add address=192.168.118.129/24 interface="ether1 - UPLINK-MK1") Tj ET
+BT /F3 8.20 Tf 62.00 755.49 Td (/ip route add dst-address=0.0.0.0/0 gateway=192.168.118.2) Tj ET
+BT /F1 10.00 Tf 48.00 732.29 Td (Se existir DHCP client desativado:) Tj ET
+BT /F3 8.20 Tf 62.00 709.29 Td (/ip dhcp-client enable [find where interface="ether1 - UPLINK-MK1"]) Tj ET
+BT /F1 10.00 Tf 48.00 686.09 Td (Observacao: voltar para a configuracao antiga pode trazer de volta o problema de) Tj ET
+BT /F1 10.00 Tf 48.00 673.09 Td (internet no MikroTik2. Use rollback apenas se esse for o objetivo.) Tj ET
+BT /F2 12.00 Tf 48.00 645.09 Td (14.5 Melhor Metodo De Reversao No Lab) Tj ET
+BT /F1 10.00 Tf 48.00 620.09 Td (Para laboratorio, o metodo mais seguro e:) Tj ET
+BT /F1 10.00 Tf 60.00 600.09 Td (1. Criar snapshot no EVE-NG ou backup/export do RouterOS.) Tj ET
+BT /F1 10.00 Tf 60.00 587.09 Td (2. Executar o playbook.) Tj ET
+BT /F1 10.00 Tf 60.00 574.09 Td (3. Validar.) Tj ET
+BT /F1 10.00 Tf 60.00 561.09 Td (4. Se algo der errado, voltar snapshot ou restaurar export.) Tj ET
+BT /F2 15.00 Tf 48.00 530.09 Td (15. Boas Praticas Para O Lab) Tj ET
+BT /F2 12.00 Tf 48.00 491.09 Td (15.1 Nunca Salvar Senhas Em Texto Puro) Tj ET
+BT /F1 10.00 Tf 48.00 466.09 Td (Evite colocar senhas em:) Tj ET
+BT /F1 10.00 Tf 60.00 446.09 Td (- inventory/hosts.yml) Tj ET
+BT /F1 10.00 Tf 60.00 433.09 Td (- group_vars/mikrotiks.yml) Tj ET
+BT /F1 10.00 Tf 60.00 420.09 Td (- README) Tj ET
+BT /F1 10.00 Tf 60.00 407.09 Td (- Documentacao) Tj ET
+BT /F1 10.00 Tf 48.00 387.09 Td (Use:) Tj ET
+BT /F3 8.20 Tf 62.00 364.09 Td (.venv/bin/ansible-vault create group_vars/mikrotiks/vault.yml) Tj ET
+BT /F2 12.00 Tf 48.00 332.89 Td (15.2 Sempre Rodar Syntax Check) Tj ET
+BT /F3 8.20 Tf 62.00 304.89 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --syntax-check) Tj ET
+BT /F2 12.00 Tf 48.00 273.69 Td (15.3 Comecar Com Um Host) Tj ET
+BT /F1 10.00 Tf 48.00 248.69 Td (Antes de aplicar em varios equipamentos, teste em um unico host:) Tj ET
+BT /F3 8.20 Tf 62.00 225.69 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --limit mikrotik2 --ask-pass) Tj ET
+BT /F2 12.00 Tf 48.00 194.49 Td (15.4 Usar Comentarios Nos Objetos Criados) Tj ET
+BT /F1 10.00 Tf 48.00 169.49 Td (Comentarios como ANSIBLE-MK2 ajudam a identificar o que foi criado por) Tj ET
+BT /F1 10.00 Tf 48.00 156.49 Td (automacao.) Tj ET
+BT /F2 12.00 Tf 48.00 128.49 Td (15.5 Validar Depois De Aplicar) Tj ET
+BT /F1 10.00 Tf 48.00 103.49 Td (Sempre validar:) Tj ET
+BT /F1 10.00 Tf 60.00 83.49 Td (- IP.) Tj ET
+BT /F1 10.00 Tf 60.00 70.49 Td (- Rota.) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 13) Tj ET
+endstream
+endobj
+31 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 30 0 R >>
+endobj
+32 0 obj
+<< /Length 2694 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F1 10.00 Tf 60.00 785.89 Td (- DNS.) Tj ET
+BT /F1 10.00 Tf 60.00 772.89 Td (- Ping para gateway.) Tj ET
+BT /F1 10.00 Tf 60.00 759.89 Td (- Ping para internet.) Tj ET
+BT /F1 10.00 Tf 60.00 746.89 Td (- Resolucao de nome.) Tj ET
+BT /F2 12.00 Tf 48.00 718.89 Td (15.6 Cuidado Com Check Mode) Tj ET
+BT /F1 10.00 Tf 48.00 693.89 Td (O modulo community.routeros.command envia comandos CLI ao RouterOS. Nem sempre) Tj ET
+BT /F1 10.00 Tf 48.00 680.89 Td (o modo --check representa fielmente o que aconteceria.) Tj ET
+BT /F1 10.00 Tf 48.00 660.89 Td (Para RouterOS, prefira:) Tj ET
+BT /F1 10.00 Tf 60.00 640.89 Td (- Playbooks idempotentes.) Tj ET
+BT /F1 10.00 Tf 60.00 627.89 Td (- Backups antes de mudancas.) Tj ET
+BT /F1 10.00 Tf 60.00 614.89 Td (- Validacao depois de aplicar.) Tj ET
+BT /F2 15.00 Tf 48.00 583.89 Td (16. Troubleshooting) Tj ET
+BT /F2 12.00 Tf 48.00 544.89 Td (16.1 Permission Denied) Tj ET
+BT /F1 10.00 Tf 48.00 519.89 Td (Possiveis causas:) Tj ET
+BT /F1 10.00 Tf 60.00 499.89 Td (- Senha errada.) Tj ET
+BT /F1 10.00 Tf 60.00 486.89 Td (- Usuario ansible nao existe.) Tj ET
+BT /F1 10.00 Tf 60.00 473.89 Td (- SSH nao esta liberado para o IP do control node.) Tj ET
+BT /F1 10.00 Tf 60.00 460.89 Td (- O IP do control node mudou.) Tj ET
+BT /F1 10.00 Tf 48.00 440.89 Td (Verificar no MikroTik:) Tj ET
+BT /F3 8.20 Tf 62.00 417.89 Td (/user print) Tj ET
+BT /F3 8.20 Tf 62.00 407.69 Td (/ip service print) Tj ET
+BT /F2 12.00 Tf 48.00 376.49 Td (16.2 Erro De Network OS) Tj ET
+BT /F1 10.00 Tf 48.00 351.49 Td (Mensagem parecida:) Tj ET
+BT /F3 8.20 Tf 62.00 328.49 Td (Unable to automatically determine host network os) Tj ET
+BT /F1 10.00 Tf 48.00 305.29 Td (Verifique se existe:) Tj ET
+BT /F3 8.20 Tf 62.00 282.29 Td (ansible_network_os: community.routeros.routeros) Tj ET
+BT /F2 12.00 Tf 48.00 251.09 Td (16.3 Erro De Temporary Directory) Tj ET
+BT /F1 10.00 Tf 48.00 226.09 Td (Mensagem parecida:) Tj ET
+BT /F3 8.20 Tf 62.00 203.09 Td (Failed to create temporary directory) Tj ET
+BT /F1 10.00 Tf 48.00 179.89 Td (Isso indica que o Ansible tentou tratar o RouterOS como Linux comum.) Tj ET
+BT /F1 10.00 Tf 48.00 159.89 Td (Corrigir garantindo:) Tj ET
+BT /F3 8.20 Tf 62.00 136.89 Td (connection: ansible.netcommon.network_cli) Tj ET
+BT /F3 8.20 Tf 62.00 126.69 Td (ansible_network_os: community.routeros.routeros) Tj ET
+BT /F2 12.00 Tf 48.00 95.49 Td (16.4 Ping Para Gateway Funciona, Internet Nao) Tj ET
+BT /F1 10.00 Tf 48.00 70.49 Td (Possiveis causas:) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 14) Tj ET
+endstream
+endobj
+33 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 32 0 R >>
+endobj
+34 0 obj
+<< /Length 3115 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F1 10.00 Tf 60.00 778.89 Td (- Rota default errada.) Tj ET
+BT /F1 10.00 Tf 60.00 765.89 Td (- Gateway sem NAT.) Tj ET
+BT /F1 10.00 Tf 60.00 752.89 Td (- DHCP client criando rota indesejada.) Tj ET
+BT /F1 10.00 Tf 60.00 739.89 Td (- IP antigo concorrendo na interface.) Tj ET
+BT /F1 10.00 Tf 60.00 726.89 Td (- Firewall bloqueando saida.) Tj ET
+BT /F1 10.00 Tf 48.00 706.89 Td (No caso do MikroTik2, a causa era rota default antiga via 192.168.118.2.) Tj ET
+BT /F2 12.00 Tf 48.00 678.89 Td (16.5 Ping Para 8.8.8.8 Funciona, Nome Nao Resolve) Tj ET
+BT /F1 10.00 Tf 48.00 653.89 Td (Problema de DNS.) Tj ET
+BT /F1 10.00 Tf 48.00 633.89 Td (Verificar:) Tj ET
+BT /F3 8.20 Tf 62.00 610.89 Td (/ip dns print) Tj ET
+BT /F1 10.00 Tf 48.00 587.69 Td (Corrigir:) Tj ET
+BT /F3 8.20 Tf 62.00 564.69 Td (/ip dns set servers=172.19.0.3,8.8.8.8) Tj ET
+BT /F2 15.00 Tf 48.00 530.49 Td (17. Fluxo Recomendado Para Novas Automacoes) Tj ET
+BT /F1 10.00 Tf 60.00 499.49 Td (1. Entender a configuracao manual desejada.) Tj ET
+BT /F1 10.00 Tf 60.00 486.49 Td (2. Testar os comandos manualmente em um equipamento de laboratorio.) Tj ET
+BT /F1 10.00 Tf 60.00 473.49 Td (3. Criar playbook pequeno.) Tj ET
+BT /F1 10.00 Tf 60.00 460.49 Td (4. Rodar --syntax-check.) Tj ET
+BT /F1 10.00 Tf 60.00 447.49 Td (5. Fazer backup/export do equipamento.) Tj ET
+BT /F1 10.00 Tf 60.00 434.49 Td (6. Executar com --limit em um unico host.) Tj ET
+BT /F1 10.00 Tf 60.00 421.49 Td (7. Validar o resultado.) Tj ET
+BT /F1 10.00 Tf 60.00 408.49 Td (8. Rodar novamente para confirmar changed=0.) Tj ET
+BT /F1 10.00 Tf 60.00 395.49 Td (9. Documentar o procedimento.) Tj ET
+BT /F1 10.00 Tf 60.00 382.49 Td (10. So depois expandir para outros hosts.) Tj ET
+BT /F2 15.00 Tf 48.00 351.49 Td (18. Resumo Do Estado Atual Do MikroTik2) Tj ET
+BT /F1 10.00 Tf 48.00 320.49 Td (Estado validado em 2026-05-30:) Tj ET
+BT /F3 8.20 Tf 62.00 297.49 Td (Hostname RouterOS: MK2-ANSIBLE) Tj ET
+BT /F3 8.20 Tf 62.00 287.29 Td (Host no Ansible: mikrotik2) Tj ET
+BT /F3 8.20 Tf 62.00 277.09 Td (IP Ansible: 172.19.0.5/27) Tj ET
+BT /F3 8.20 Tf 62.00 266.89 Td (Control node permitido no SSH: 172.19.0.4/32) Tj ET
+BT /F3 8.20 Tf 62.00 256.69 Td (Interface uplink: ether1 - UPLINK-MK1) Tj ET
+BT /F3 8.20 Tf 62.00 246.49 Td (Gateway default: 172.19.0.1) Tj ET
+BT /F3 8.20 Tf 62.00 236.29 Td (DNS: 172.19.0.3,8.8.8.8) Tj ET
+BT /F3 8.20 Tf 62.00 226.09 Td (SSH: habilitado na porta 22) Tj ET
+BT /F3 8.20 Tf 62.00 215.89 Td (Telnet/FTP/WWW/API: desativados) Tj ET
+BT /F3 8.20 Tf 62.00 205.69 Td (Internet: validada com ping para 8.8.8.8 e google.com) Tj ET
+BT /F2 15.00 Tf 48.00 171.49 Td (19. Comandos Mais Usados) Tj ET
+BT /F1 10.00 Tf 48.00 140.49 Td (Entrar no projeto:) Tj ET
+BT /F3 8.20 Tf 62.00 117.49 Td (cd /home/pablo/ansible-lab) Tj ET
+BT /F1 10.00 Tf 48.00 94.29 Td (Ver versao:) Tj ET
+BT /F3 8.20 Tf 62.00 71.29 Td (.venv/bin/ansible --version) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 15) Tj ET
+endstream
+endobj
+35 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 34 0 R >>
+endobj
+36 0 obj
+<< /Length 2413 >>
+stream
+BT /F2 8.00 Tf 48.00 811.89 Td (Documentacao Do Ansible No Lab EVE-NG) Tj ET
+0.80 0.80 0.80 RG 48.00 803.89 m 547.28 803.89 l S
+BT /F1 10.00 Tf 48.00 772.89 Td (Ver inventario:) Tj ET
+BT /F3 8.20 Tf 62.00 749.89 Td (.venv/bin/ansible-inventory --graph) Tj ET
+BT /F1 10.00 Tf 48.00 726.69 Td (Validar sintaxe:) Tj ET
+BT /F3 8.20 Tf 62.00 703.69 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --syntax-check) Tj ET
+BT /F1 10.00 Tf 48.00 680.49 Td (Testar identidade:) Tj ET
+BT /F3 8.20 Tf 62.00 657.49 Td (.venv/bin/ansible-playbook playbooks/mikrotik_identity.yml --ask-pass) Tj ET
+BT /F1 10.00 Tf 48.00 634.29 Td (Corrigir/validar internet:) Tj ET
+BT /F3 8.20 Tf 62.00 611.29 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-pass) Tj ET
+BT /F1 10.00 Tf 48.00 588.09 Td (Aplicar firewall basico:) Tj ET
+BT /F3 8.20 Tf 62.00 565.09 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_firewall_basic.yml --ask-pass) Tj ET
+BT /F1 10.00 Tf 48.00 541.89 Td (Executar usando Vault:) Tj ET
+BT /F3 8.20 Tf 62.00 518.89 Td (.venv/bin/ansible-playbook playbooks/mikrotik2_internet.yml --ask-vault-pass) Tj ET
+BT /F2 15.00 Tf 48.00 484.69 Td (20. Conclusao) Tj ET
+BT /F1 10.00 Tf 48.00 453.69 Td (O Ansible agora serve como ponto central de automacao do laboratorio. Ele permite) Tj ET
+BT /F1 10.00 Tf 48.00 440.69 Td (transformar configuracoes manuais do MikroTik, FortiGate e servidores em) Tj ET
+BT /F1 10.00 Tf 48.00 427.69 Td (arquivos versionaveis, repetiveis e auditaveis.) Tj ET
+BT /F1 10.00 Tf 48.00 407.69 Td (No caso do MikroTik2, o Ansible ja foi usado para:) Tj ET
+BT /F1 10.00 Tf 60.00 387.69 Td (- Registrar o host no inventario.) Tj ET
+BT /F1 10.00 Tf 60.00 374.69 Td (- Acessar o RouterOS via SSH.) Tj ET
+BT /F1 10.00 Tf 60.00 361.69 Td (- Corrigir a rota de internet.) Tj ET
+BT /F1 10.00 Tf 60.00 348.69 Td (- Configurar DNS.) Tj ET
+BT /F1 10.00 Tf 60.00 335.69 Td (- Validar conectividade.) Tj ET
+BT /F1 10.00 Tf 60.00 322.69 Td (- Preparar um playbook de firewall basico.) Tj ET
+BT /F1 10.00 Tf 48.00 302.69 Td (O proximo passo recomendado e sempre manter backups ou snapshots antes de) Tj ET
+BT /F1 10.00 Tf 48.00 289.69 Td (mudancas maiores e evoluir os playbooks aos poucos, mantendo cada alteracao) Tj ET
+BT /F1 10.00 Tf 48.00 276.69 Td (documentada e testada.) Tj ET
+0.80 0.80 0.80 RG 48.00 38.00 m 547.28 38.00 l S
+BT /F1 8.00 Tf 48.00 22.00 Td (Pagina 16) Tj ET
+endstream
+endobj
+37 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 36 0 R >>
+endobj
+xref
+0 38
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000226 00000 n 
+0000000323 00000 n 
+0000000425 00000 n 
+0000000520 00000 n 
+0000004104 00000 n 
+0000004256 00000 n 
+0000007815 00000 n 
+0000007967 00000 n 
+0000011254 00000 n 
+0000011408 00000 n 
+0000014753 00000 n 
+0000014907 00000 n 
+0000017320 00000 n 
+0000017474 00000 n 
+0000020350 00000 n 
+0000020504 00000 n 
+0000023350 00000 n 
+0000023504 00000 n 
+0000026551 00000 n 
+0000026705 00000 n 
+0000030047 00000 n 
+0000030201 00000 n 
+0000033044 00000 n 
+0000033198 00000 n 
+0000036009 00000 n 
+0000036163 00000 n 
+0000039262 00000 n 
+0000039416 00000 n 
+0000042440 00000 n 
+0000042594 00000 n 
+0000045341 00000 n 
+0000045495 00000 n 
+0000048663 00000 n 
+0000048817 00000 n 
+0000051283 00000 n 
+trailer
+<< /Size 38 /Root 1 0 R >>
+startxref
+51437
+%%EOF

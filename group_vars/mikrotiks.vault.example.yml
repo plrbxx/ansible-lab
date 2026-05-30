@@ -1,0 +1,5 @@
+---
+# Crie a versao criptografada com:
+# .venv/bin/ansible-vault create group_vars/mikrotiks/vault.yml
+ansible_password: "senha-do-routeros"
+

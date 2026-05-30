@@ -1,0 +1,18 @@
+---
+- name: Consultar status basico do FortiGate
+  hosts: fortigates
+  gather_facts: false
+  vars:
+    vdom: "{{ fortios_vdom | default('root') }}"
+  tasks:
+    - name: Coletar status do sistema
+      fortinet.fortios.fortios_monitor_fact:
+        vdom: "{{ vdom }}"
+        access_token: "{{ fortios_access_token | default(omit) }}"
+        selector: system_status
+      register: fortigate_status
+
+    - name: Mostrar retorno
+      ansible.builtin.debug:
+        var: fortigate_status
+

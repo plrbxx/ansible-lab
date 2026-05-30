@@ -1,0 +1,8 @@
+---
+collections:
+  - name: ansible.netcommon
+  - name: ansible.utils
+  - name: fortinet.fortios
+  - name: community.routeros
+  - name: community.general
+
